@@ -12,7 +12,6 @@ Features:
 - Safe error handling and logging
 """
 
-import json
 import logging
 import os
 import re
@@ -24,13 +23,13 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
 
+import agent
+from config import DEFAULT_MODEL
+
 # =====================================================
 # 1. CONFIGURATION
 # =====================================================
 
-DEFAULT_MODEL = "gemini-3.5-flash-lite"
-MAX_TOOL_ROUNDS = 5
-MAX_TOOL_CALLS = 10
 ORDER_ID_PATTERN = re.compile(r"^[A-Z]\d{3}$")
 
 logger = logging.getLogger("ticketpilot")
@@ -70,6 +69,8 @@ ORDERS = {
     "A126": create_order("Cancelled", "Headphones", None),
     "A127": create_order("Out for delivery", "Smart Watch", "2026-12-23"),
     "A128": create_order("Shipped", "Monitor", "2026-12-27"),
+    "A129": create_order("Delivered", "Office Chair", "2026-12-01"),
+    "A130": create_order("Processing", "Webcam", "2026-12-29"),
 }
 
 # Demo ticket queue (in memory; replace with a real helpdesk)
@@ -183,36 +184,19 @@ TOOL_REGISTRY = {
 
 
 def execute_tool_call(call: types.FunctionCall) -> dict[str, Any]:
-    """Safely execute a function requested by Gemini."""
-    entry = TOOL_REGISTRY.get(call.name)
-
-    if entry is None:
-        return {"success": False, "error": f"Unknown tool: {call.name}"}
-
-    function, expected = entry
-
-    try:
-        arguments = dict(call.args or {})
-        if set(arguments) != expected:
-            return {"success": False, "error": "Invalid tool arguments."}
-        return function(**arguments)
-    except Exception:
-        logger.exception("Tool execution failed")
-        return {"success": False, "error": "The request could not be completed."}
-
-
-def create_tool_response(call: types.FunctionCall, result: dict[str, Any]) -> types.Part:
-    data = {"id": call.id, "name": call.name, "response": result}
-    return types.Part(
-        function_response=types.FunctionResponse(
-            **{key: value for key, value in data.items() if value is not None}
-        )
-    )
+    """Run one of the chat tools."""
+    return agent.execute_tool_call(call, TOOL_REGISTRY)
 
 
 # =====================================================
 # 6. AGENT LOOP
 # =====================================================
+
+ERROR_MESSAGES = {
+    "no_answer": "Sorry, I could not generate a response.",
+    "round_limit": "I could not complete your request within the allowed tool-call limit.",
+    "call_limit": "Your request requires too many lookups. Please try with fewer order IDs.",
+}
 
 
 def run_agent(
@@ -230,56 +214,17 @@ def run_agent(
         tools=TOOLS,
         thinking_config=types.ThinkingConfig(thinking_level="low"),
     )
-
     contents = list(history or [])
     contents.append(
         types.Content(role="user", parts=[types.Part.from_text(text=user_message)])
     )
 
-    tool_rounds = 0
-    total_tool_calls = 0
-
-    while True:
-        response = client.models.generate_content(
-            model=model, contents=contents, config=config
-        )
-        if logger.isEnabledFor(logging.DEBUG):
-            raw_content = response.candidates[0].content if response.candidates else response
-            logger.debug("Raw API response (round %d): %r", tool_rounds + 1, raw_content)
-        calls = response.function_calls or []
-
-        if not calls:
-            answer = response.text
-            if not answer:
-                return "Sorry, I could not generate a response."
-            if history is not None:
-                history[:] = contents + [response.candidates[0].content]
-            return answer
-
-        if tool_rounds >= MAX_TOOL_ROUNDS:
-            logger.warning("Maximum tool rounds reached.")
-            return "I could not complete your request within the allowed tool-call limit."
-
-        if total_tool_calls + len(calls) > MAX_TOOL_CALLS:
-            logger.warning("Maximum tool calls reached.")
-            return "Your request requires too many lookups. Please try with fewer order IDs."
-
-        if not response.candidates:
-            return "Sorry, the AI returned no usable response."
-
-        # Keep the original model turn (it carries thought signatures)
-        contents.append(response.candidates[0].content)
-        tool_responses = []
-
-        for call in calls:
-            logger.info("Tool requested: %s | %s", call.name, dict(call.args or {}))
-            result = execute_tool_call(call)
-            total_tool_calls += 1
-            logger.info("Tool result: %s", json.dumps(result))
-            tool_responses.append(create_tool_response(call, result))
-
-        contents.append(types.Content(role="user", parts=tool_responses))
-        tool_rounds += 1
+    outcome = agent.run_loop(client, model, contents, config, TOOL_REGISTRY)
+    if outcome.error:
+        return ERROR_MESSAGES[outcome.error]
+    if history is not None:
+        history[:] = contents
+    return outcome.answer
 
 
 # =====================================================

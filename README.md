@@ -1,130 +1,78 @@
-<div align="center">
+# 🎫 TicketPilot: Multi-Tool Triage Agent
 
-# 🎫 TicketPilot
+SkillMe AI Engineer Internship project. Gemini chooses the tools, Python supplies the facts.
 
-### Support Ticket Triage Agent
+## Features
+- Four tools and a multi-turn function-calling loop
+- Batch triage of 14 fictional tickets, with a summary
+- The Week 1 order-status chat still works
 
-**Ask about an order in plain English. Gemini picks the tool, Python fetches the facts.**
-
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-3.5%20Flash--Lite-8E75B2?logo=googlegemini&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)
-
-[Features](#-features) • [How it works](#-how-it-works) • [Quick start](#-quick-start) • [Testing](#-testing)
-
-</div>
-
----
-
-## 💡 The idea
-
-A language model does not know your order data, and it should never guess it. TicketPilot lets Gemini **understand the question** and lets Python **supply the answer**.
-
-## ✨ Features
-
-| Feature | What it does |
-|---|---|
-| 🧠 Function calling | Gemini decides which Python tool to run |
-| 📦 Multiple orders | Handles several order IDs in one question |
-| 🔁 Agent loop | Runs tools over several rounds, with limits |
-| 💬 Memory | Understands follow-up questions in a session |
-| 🙋 Human escalation | Opens a demo ticket for missing or overdue orders |
-| 🛡️ Validation | Checks IDs and tool arguments, handles errors |
-| 📝 Logging | Records every tool request and result |
-
-
-## 🔍 How it works
-
+## Architecture
 ```mermaid
-sequenceDiagram
-    actor C as Customer
-    participant A as TicketPilot
-    participant G as Gemini
-    participant T as Python tools
-    C->>A: Where is order A123?
-    A->>G: Question + tool descriptions
-    G-->>A: Call lookup_order_status("A123")
-    A->>T: Validate and run
-    T-->>A: Shipped, Laptop, 2026-12-25
-    A->>G: Tool result
-    G-->>A: Friendly reply
-    A-->>C: Your laptop has shipped
+flowchart LR
+    T[tickets.json] --> M[main.py]
+    C[ticketpilot.py chat] --> L
+    M --> L[agent.py loop]
+    L <--> G[Gemini]
+    L --> F[tools.py]
+    F --> D[(sample orders)]
 ```
 
-The model only **requests** a function. Your Python code **runs** it.
-
-## 🧰 Tools
-
-| Tool | Input | Purpose |
-|---|---|---|
-| `lookup_order_status` | `order_id` | Status, product, delivery date, overdue flag |
-| `escalate_to_human` | `order_id`, `reason` | Ticket for a missing or overdue order |
-
-## 🚀 Quick start
-
-```bash
-git clone https://github.com/leopears2008-cell/ticketpilot-order-agent.git
-cd ticketpilot-order-agent
-pip install -r requirements.txt
-```
-
-Create a `.env` file:
-
-```env
-GEMINI_API_KEY=your_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
-
-Run it:
-
-```bash
-python ticketpilot.py
-```
-
-Run with raw API response logging (shows the tool-call step before the final answer):
-
-```bash
-python ticketpilot.py --debug
-```
-
-## 💬 Try these
-
-| Ask | Expected behaviour |
+## Tools
+| Tool | Purpose |
 |---|---|
-| `Where is order A123?` | Looks up one order |
-| `Check A124 and A125` | Looks up both |
-| `Where is my order?` | Asks for the order ID |
-| `Status of Z999?` | Reports not found and escalates |
+| `lookup_order(order_id)` | Order, delivery and payment details |
+| `classify_ticket_category(text)` | Keyword rules: billing, shipping, bug, other (not ML) |
+| `check_refund_eligibility(order_id)` | Decision with reason |
+| `escalate_to_human(reason)` | Demo confirmation, notifies nobody |
 
-## 🧪 Testing
+**Refund policy (an assumption for this demo):** paid orders that were cancelled, or delivered within 7 days.
 
+## Tool-calling workflow
+1. Send the ticket and system prompt to Gemini.
+2. Run every function it requests and return the results, keeping the history.
+3. Repeat until it replies with text.
+
+## Setup
 ```bash
-python -m pytest -q      # offline, no API key needed
-python evaluate.py       # live tool-choice check, needs API key
+pip install -r requirements.txt
+cp .env.example .env   # add your GEMINI_API_KEY
+python main.py         # triage all tickets
+python ticketpilot.py  # Week 1 chat
+python -m pytest -q    # offline tests, Gemini mocked
 ```
 
-## 📁 Project structure
-
+## Sample output (format example, not a real model run)
 ```text
-├── ticketpilot.py        # Agent, tools and CLI
-├── test_ticketpilot.py   # Offline tests
-├── evaluate.py           # Live evaluation
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
+=== T001 ===
+Category : billing
+Tools    :
+  - classify_ticket_category {"text": "..."}
+  - lookup_order {"order_id": "A124"}
+  - check_refund_eligibility {"order_id": "A124"}
+Escalated: no
+Reply    : <model's drafted reply>
 ```
 
-## 🔒 Security
+## Safety
+- At most 5 tool rounds and 10 tool calls per ticket; hitting a cap marks the ticket failed
+- Unknown tools, bad arguments and tool errors are returned to the model, not crashed on
+- Every call and result is logged; API key comes from `.env`
+- Customer email addresses are not sent to the model
 
-The API key is read from environment variables, and `.env` is excluded from Git.
+## Classification correction
+- **Original result:** T014 ("Do you sell a spare charger?") was classified `billing`.
+- **Root cause:** substring matching found `charge` inside `charger`.
+- **Change:** whole-word matching; ties now return `other`.
+- **Verified:** T014 is now `other` (`tests/test_tools.py`). T014 was added as a probe ticket.
 
-## ⚠️ Limitations
+A second case appeared while testing that fix: T001 (a refund that mentions "arrived") tied between billing and shipping and returned `other`. An explicit refund request now takes priority, and the test passes.
 
-- Orders are sample data held in code.
-- Escalation tickets live in memory, so no real person is notified.
-- Anyone with an order ID can view it. A real system needs customer verification.
+## Limitations
+- Sample data with a fixed date (24 Dec 2026) for triage
+- Keyword rules miss synonyms and other languages
+- Live model tool choices have not been verified for triage mode
+- No retry for temporary API errors
 
-## 🎓 About
-
-Built for the **SkillMe AI Engineer Internship**, Week 1: *Your First Tool-Calling LLM Call*.
+## Future improvements
+Real helpdesk and order database, customer verification, retries, structured JSON output.

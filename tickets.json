@@ -1,0 +1,16 @@
+[
+  {"ticket_id": "T001", "subject": "Refund for my mouse", "body": "The wireless mouse arrived on Sunday but I don't need it. I want a refund.", "customer_email": "customer1@example.com", "order_id": "A124"},
+  {"ticket_id": "T002", "subject": "Refund for office chair", "body": "Please refund the chair I received earlier this month.", "customer_email": "customer2@example.com", "order_id": "A129"},
+  {"ticket_id": "T003", "subject": "Refund for cancelled headphones", "body": "My order was cancelled. When do I get my money back?", "customer_email": "customer3@example.com", "order_id": "A126"},
+  {"ticket_id": "T004", "subject": "Where is my laptop?", "body": "It says shipped. When will it arrive?", "customer_email": "customer4@example.com", "order_id": "A123"},
+  {"ticket_id": "T005", "subject": "Watch delivery is late", "body": "My smart watch delivery was due yesterday and it has not come.", "customer_email": "customer5@example.com", "order_id": "A127"},
+  {"ticket_id": "T006", "subject": "Payment failed", "body": "My payment for the webcam failed at checkout. What should I do?", "customer_email": "customer6@example.com", "order_id": "A130"},
+  {"ticket_id": "T007", "subject": "Charged twice", "body": "I was charged two times for one keyboard.", "customer_email": "customer7@example.com", "order_id": "A125"},
+  {"ticket_id": "T008", "subject": "App keeps crashing", "body": "The app crashes whenever I open my cart.", "customer_email": "customer8@example.com", "order_id": null},
+  {"ticket_id": "T009", "subject": "Cannot log in", "body": "The password reset link gives an error.", "customer_email": "customer9@example.com", "order_id": null},
+  {"ticket_id": "T010", "subject": "Order missing", "body": "I cannot find my order anywhere. The parcel never came.", "customer_email": "customer10@example.com", "order_id": "Z999"},
+  {"ticket_id": "T011", "subject": "Monitor box damaged", "body": "The package was damaged and the monitor screen is cracked.", "customer_email": "customer11@example.com", "order_id": "A128"},
+  {"ticket_id": "T012", "subject": "Gift wrapping", "body": "Do you offer gift wrapping? I'm happy to pay extra.", "customer_email": "customer12@example.com", "order_id": null},
+  {"ticket_id": "T013", "subject": "Something is wrong", "body": "It happened again. You know what I mean. Fix it.", "customer_email": "customer13@example.com", "order_id": null},
+  {"ticket_id": "T014", "subject": "Spare charger", "body": "Do you sell a spare charger for this laptop?", "customer_email": "customer14@example.com", "order_id": null}
+]
