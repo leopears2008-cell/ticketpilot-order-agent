@@ -32,6 +32,27 @@ A language model does not know your order data, and it should never guess it. Ti
 | 🛡️ Validation | Checks IDs and tool arguments, handles errors |
 | 📝 Logging | Records every tool request and result |
 
+System architecture diagram
+
+flowchart TD
+    A["👤 Customer"] --> B["💬 User Query"]
+    B --> C["🧠 Gemini AI Model"]
+    C --> D{"Function Calling Required?"}
+    D -->|Yes| E["🐍 Python Agent"]
+    E --> F["Input Validation"]
+    F --> G{"Select Tool"}
+    G --> H["📦 lookup_order_status"]
+    G --> I["🙋 escalate_to_human"]
+    H --> J["Sample Order Database"]
+    I --> K["Demo Ticket Creation"]
+    J --> L["Tool Result"]
+    K --> L
+    L --> C
+    D -->|No| M["Friendly Response"]
+    C --> M
+    M --> N["👤 Customer"]
+
+
 ## 🔍 How it works
 
 ```mermaid
