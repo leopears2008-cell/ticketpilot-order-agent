@@ -1,0 +1,107 @@
+[
+  {
+    "ticket_id": "T-001",
+    "subject": "Refund for my mouse",
+    "body": "The wireless mouse stopped clicking. I would like a refund, please.",
+    "customer_email": "customer1@example.com",
+    "order_id": "A124"
+  },
+  {
+    "ticket_id": "T-002",
+    "subject": "Where is my laptop?",
+    "body": "My laptop says shipped. When will the delivery arrive?",
+    "customer_email": "customer2@example.com",
+    "order_id": "A123"
+  },
+  {
+    "ticket_id": "T-003",
+    "subject": "Payment failed",
+    "body": "My payment failed twice at checkout and I could not place an order.",
+    "customer_email": "customer3@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T-004",
+    "subject": "Charged twice",
+    "body": "I see two charges on my card for one webcam.",
+    "customer_email": "customer4@example.com",
+    "order_id": "A131"
+  },
+  {
+    "ticket_id": "T-005",
+    "subject": "App crashes",
+    "body": "The app crashes every time I open my cart.",
+    "customer_email": "customer5@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T-006",
+    "subject": "Cannot log in",
+    "body": "I reset my password but I still cannot log in.",
+    "customer_email": "customer6@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T-007",
+    "subject": "Missing order",
+    "body": "I never received a confirmation and cannot find my order anywhere.",
+    "customer_email": "customer7@example.com",
+    "order_id": "Z999"
+  },
+  {
+    "ticket_id": "T-008",
+    "subject": "Damaged lamp",
+    "body": "My desk lamp arrived with a cracked base.",
+    "customer_email": "customer8@example.com",
+    "order_id": "A130"
+  },
+  {
+    "ticket_id": "T-009",
+    "subject": "Gift wrapping",
+    "body": "Do you offer gift wrapping?",
+    "customer_email": "customer9@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T-010",
+    "subject": "Late watch",
+    "body": "My smart watch was due yesterday and has not arrived.",
+    "customer_email": "customer10@example.com",
+    "order_id": "A127"
+  },
+  {
+    "ticket_id": "T-011",
+    "subject": "Old speaker refund",
+    "body": "I want a refund for the speaker I got a while ago.",
+    "customer_email": "customer11@example.com",
+    "order_id": "A129"
+  },
+  {
+    "ticket_id": "T-012",
+    "subject": "Cancelled order money",
+    "body": "I cancelled my headphones order. Where is my money?",
+    "customer_email": "customer12@example.com",
+    "order_id": "A126"
+  },
+  {
+    "ticket_id": "T-013",
+    "subject": "Error when paying",
+    "body": "I get an error on the payment page and the app freezes.",
+    "customer_email": "customer13@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T-014",
+    "subject": "Invoice request",
+    "body": "Please send me an invoice for my keyboard.",
+    "customer_email": "customer14@example.com",
+    "order_id": "A125"
+  },
+  {
+    "ticket_id": "T-015",
+    "subject": "Help!!!",
+    "body": "Something is wrong. Also it's maybe fine? Order AB-12, or A999. Money, parcel, app, I don't know. Just fix it.",
+    "customer_email": "customer15@example.com",
+    "order_id": null
+  }
+]
