@@ -75,3 +75,15 @@ def test_agent_loop_and_memory():
     assert len(history) == 4  # user, call, result, answer
     assert tp.run_agent(client, "When will it arrive?", history=history) == "25 Dec"
     assert len(history) == 6
+
+
+def test_debug_logs_raw_response_before_final_answer(caplog):
+    call = types.FunctionCall(name="lookup_order_status", args={"order_id": "A123"})
+    client = fake_client(reply(call=call), reply("Shipped"))
+    with caplog.at_level("DEBUG", logger="ticketpilot"):
+        assert tp.run_agent(client, "Where is A123?") == "Shipped"
+    raw_logs = [r.message for r in caplog.records if r.message.startswith("Raw API response")]
+    assert len(raw_logs) == 2
+    assert "function_call" in raw_logs[0]
+    assert "lookup_order_status" in raw_logs[0]
+    assert "Shipped" in raw_logs[1]

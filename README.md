@@ -63,7 +63,7 @@ The model only **requests** a function. Your Python code **runs** it.
 ## 🚀 Quick start
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ticketpilot-order-agent.git
+git clone https://github.com/leopears2008-cell/ticketpilot-order-agent.git
 cd ticketpilot-order-agent
 pip install -r requirements.txt
 ```
@@ -79,6 +79,12 @@ Run it:
 
 ```bash
 python ticketpilot.py
+```
+
+Run with raw API response logging (shows the tool-call step before the final answer):
+
+```bash
+python ticketpilot.py --debug
 ```
 
 ## 💬 Try these

@@ -243,6 +243,9 @@ def run_agent(
         response = client.models.generate_content(
             model=model, contents=contents, config=config
         )
+        if logger.isEnabledFor(logging.DEBUG):
+            raw_content = response.candidates[0].content if response.candidates else response
+            logger.debug("Raw API response (round %d): %r", tool_rounds + 1, raw_content)
         calls = response.function_calls or []
 
         if not calls:
@@ -293,8 +296,10 @@ def create_client() -> tuple[genai.Client, str]:
 
 
 def main():
+    debug = "--debug" in sys.argv[1:]
     logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s"
+        level=logging.DEBUG if debug else logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(message)s",
     )
 
     try:
